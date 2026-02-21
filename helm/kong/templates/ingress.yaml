@@ -6,10 +6,6 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/enable-modsecurity: "true"
     nginx.ingress.kubernetes.io/enable-owasp-core-rules: "true"
-    nginx.ingress.kubernetes.io/modsecurity-snippet: |
-      SecRuleEngine On
-      SecRule ARGS "(?i:(union(.*?)select|<script))" \
-        "id:10011,phase:2,t:none,deny,status:403,log,msg:'Blocked payload'"
 spec:
   ingressClassName: {{ .Values.waf.ingressClassName }}
   rules:

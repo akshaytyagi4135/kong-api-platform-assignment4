@@ -12,6 +12,4 @@ data:
     SecRequestBodyAccess On
     SecAuditEngine RelevantOnly
     SecAuditLogParts ABIJDEFHZ
-    SecRule ARGS "(?i:(union(.*?)select|select(.*?)from|<script))" \
-      "id:10010,phase:2,t:none,deny,status:403,log,msg:'Blocked attack payload'"
 {{- end }}

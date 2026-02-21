@@ -29,3 +29,8 @@ build/
 # Kubernetes / Helm local outputs
 *.log
 *.tmp
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*

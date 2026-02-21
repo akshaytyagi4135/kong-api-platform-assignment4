@@ -49,8 +49,7 @@ plugins:
     config:
       header_filter:
         - |
-            local fn = assert(loadfile('/opt/kong/plugins/custom.lua'))
-            fn()
+            kong.response.set_header("X-Platform", "kong-secure-api")
 
 consumers:
   - username: user-service-client
