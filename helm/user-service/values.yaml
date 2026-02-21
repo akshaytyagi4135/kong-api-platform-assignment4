@@ -1,0 +1,22 @@
+replicaCount: 1
+
+image:
+  repository: user-service
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+env:
+  jwtSecret: "replace-this-jwt-secret"
+  jwtIssuer: "kong-user-service-client"
+  sqlitePath: "/data/sqlite.db"
+
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: ""
+
+resources: {}

@@ -1,0 +1,55 @@
+{{- if .Values.waf.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kong.fullname" . }}-nginx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ include "kong.fullname" . }}-nginx
+  template:
+    metadata:
+      labels:
+        app: {{ include "kong.fullname" . }}-nginx
+    spec:
+      serviceAccountName: {{ include "kong.fullname" . }}-nginx
+      containers:
+        - name: ingress-nginx-controller
+          image: "{{ .Values.waf.image.repository }}:{{ .Values.waf.image.tag }}"
+          imagePullPolicy: {{ .Values.waf.image.pullPolicy }}
+          args:
+            - /nginx-ingress-controller
+            - --ingress-class={{ .Values.waf.ingressClassName }}
+            - --watch-ingress-without-class=false
+            - --election-id={{ include "kong.fullname" . }}-leader
+            - --configmap=$(POD_NAMESPACE)/{{ include "kong.fullname" . }}-nginx-config
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          ports:
+            - name: http
+              containerPort: 80
+            - name: https
+              containerPort: 443
+            - name: metrics
+              containerPort: 10254
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 10254
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 10254
+            initialDelaySeconds: 10
+            periodSeconds: 10
+{{- end }}

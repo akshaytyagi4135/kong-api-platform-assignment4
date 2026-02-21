@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: assignment4-helm-reference
+  labels:
+    app.kubernetes.io/name: assignment4
+    app.kubernetes.io/managed-by: helm
+data:
+  note: |
+    This repository is deployed declaratively via Helm charts:
+      - helm/user-service
+      - helm/kong
+    Legacy single-manifest deployment is intentionally not used.

@@ -1,0 +1,8 @@
+{{- if .Values.waf.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: {{ .Values.waf.ingressClassName }}
+spec:
+  controller: k8s.io/ingress-nginx
+{{- end }}

@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kong.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "kong.fullname" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "kong.fullname" . }}
+    spec:
+      containers:
+        - name: kong
+          image: "{{ .Values.kong.image.repository }}:{{ .Values.kong.image.tag }}"
+          imagePullPolicy: {{ .Values.kong.image.pullPolicy }}
+          env:
+            - name: KONG_DATABASE
+              value: "off"
+            - name: KONG_DECLARATIVE_CONFIG
+              value: /kong/declarative/kong.yaml
+            - name: KONG_PROXY_LISTEN
+              value: 0.0.0.0:{{ .Values.kong.proxyPort }}
+            - name: KONG_ADMIN_LISTEN
+              value: 0.0.0.0:8001
+            - name: KONG_PLUGINS
+              value: bundled,pre-function
+            - name: KONG_LOG_LEVEL
+              value: info
+            - name: KONG_PROXY_ACCESS_LOG
+              value: /dev/stdout
+            - name: KONG_ADMIN_ACCESS_LOG
+              value: /dev/stdout
+            - name: KONG_PROXY_ERROR_LOG
+              value: /dev/stderr
+            - name: KONG_ADMIN_ERROR_LOG
+              value: /dev/stderr
+          ports:
+            - name: proxy
+              containerPort: {{ .Values.kong.proxyPort }}
+            - name: admin
+              containerPort: 8001
+          volumeMounts:
+            - name: kong-config
+              mountPath: /kong/declarative/kong.yaml
+              subPath: kong.yaml
+            - name: custom-lua
+              mountPath: /opt/kong/plugins/custom.lua
+              subPath: custom.lua
+      volumes:
+        - name: kong-config
+          configMap:
+            name: {{ include "kong.fullname" . }}-declarative
+        - name: custom-lua
+          configMap:
+            name: {{ include "kong.fullname" . }}-custom-lua

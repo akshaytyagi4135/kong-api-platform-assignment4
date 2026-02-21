@@ -1,0 +1,35 @@
+replicaCount: 1
+
+kong:
+  image:
+    repository: kong
+    tag: "3.7"
+    pullPolicy: IfNotPresent
+  proxyPort: 8000
+
+upstream:
+  host: user-service-user-service
+  port: 8000
+
+allowedCIDRs:
+  - "0.0.0.0/0"
+
+rateLimit:
+  minute: 10
+  policy: local
+
+jwt:
+  consumerUsername: user-service-client
+  consumerKey: kong-user-service-client
+  secret: replace-this-jwt-shared-secret
+
+waf:
+  enabled: true
+  ingressClassName: kong-waf
+  nodePort: 30080
+  serviceType: NodePort
+  host: ""
+  image:
+    repository: registry.k8s.io/ingress-nginx/controller
+    tag: v1.11.3
+    pullPolicy: IfNotPresent

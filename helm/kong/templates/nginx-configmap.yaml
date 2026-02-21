@@ -1,0 +1,17 @@
+{{- if .Values.waf.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kong.fullname" . }}-nginx-config
+data:
+  enable-modsecurity: "true"
+  enable-owasp-modsecurity-crs: "true"
+  allow-snippet-annotations: "true"
+  modsecurity-snippet: |
+    SecRuleEngine On
+    SecRequestBodyAccess On
+    SecAuditEngine RelevantOnly
+    SecAuditLogParts ABIJDEFHZ
+    SecRule ARGS "(?i:(union(.*?)select|select(.*?)from|<script))" \
+      "id:10010,phase:2,t:none,deny,status:403,log,msg:'Blocked attack payload'"
+{{- end }}

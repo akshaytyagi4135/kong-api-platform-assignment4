@@ -1,0 +1,60 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: user-service
+    host: {{ .Values.upstream.host }}
+    port: {{ .Values.upstream.port }}
+    protocol: http
+    routes:
+      - name: users-route
+        paths:
+          - /users
+        strip_path: false
+      - name: health-route
+        paths:
+          - /health
+        strip_path: false
+      - name: verify-route
+        paths:
+          - /verify
+        strip_path: false
+      - name: login-route
+        paths:
+          - /login
+        strip_path: false
+
+plugins:
+  - name: rate-limiting
+    config:
+      minute: {{ .Values.rateLimit.minute }}
+      policy: {{ .Values.rateLimit.policy }}
+      limit_by: ip
+
+  - name: ip-restriction
+    config:
+      allow:
+{{- range .Values.allowedCIDRs }}
+        - {{ . | quote }}
+{{- end }}
+
+  - name: jwt
+    route: users-route
+    config:
+      key_claim_name: iss
+      claims_to_verify:
+        - exp
+
+  - name: pre-function
+    config:
+      header_filter:
+        - |
+            local fn = assert(loadfile('/opt/kong/plugins/custom.lua'))
+            fn()
+
+consumers:
+  - username: user-service-client
+    jwt_secrets:
+      - key: {{ .Values.jwt.consumerKey | quote }}
+        secret: {{ .Values.jwt.secret | quote }}
+        algorithm: HS256

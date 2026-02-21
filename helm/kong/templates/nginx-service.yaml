@@ -1,0 +1,16 @@
+{{- if .Values.waf.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kong.fullname" . }}-nginx
+spec:
+  type: {{ .Values.waf.serviceType }}
+  selector:
+    app: {{ include "kong.fullname" . }}-nginx
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http
+      nodePort: {{ .Values.waf.nodePort }}
+{{- end }}

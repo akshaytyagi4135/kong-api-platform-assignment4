@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kong.fullname" . }}-custom-lua
+data:
+  custom.lua: |
+    kong.response.set_header("X-Platform", "kong-secure-api")

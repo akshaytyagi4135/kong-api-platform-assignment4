@@ -1,0 +1,10 @@
+{{- if .Values.waf.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kong.fullname" . }}-nginx-admission
+  annotations:
+    note: "Admission webhook is intentionally disabled for minimal local setup"
+data:
+  enabled: "false"
+{{- end }}
